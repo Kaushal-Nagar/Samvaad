@@ -112,9 +112,12 @@ Signing uses a permanent keystore stored outside the repo and provided to CI as 
 src/
   specs/                 codegen specs (TurboModule + Fabric component)
   native/                typed facade over the native module, video view wrapper
-  store/CallStore.ts     MobX store, the single owner of the native event subscription
-  screens/               Home, Host, Client, CallScreen (incoming / outgoing / in-call)
-  components/            AstroKarma-styled Button, Card, Badge, Banner, ControlButton
+  store/                 MobX stores: CallStore (single native event subscription), HistoryStore,
+                         IdentityStore, SettingsStore; persisted with MMKV
+  identity/names.ts      Sanskrit device-name generator (seeded by ANDROID_ID) + avatar mapping
+  screens/               Nearby (radar), Hosting, ManualConnect, History, Settings,
+                         CallScreen + call/ (InCallView, AudioRouteSheet)
+  components/            Button, Card, Badge, Banner, Avatar, Radar, PulseRings, CallAlertsCard, AppText
   theme/                 colors, fonts, radii (AstroKarma-inspired palette)
   utils/permissions.ts   camera / mic / notification permission flow
 android/app/src/main/java/com/localvideocall/p2p/
@@ -122,7 +125,9 @@ android/app/src/main/java/com/localvideocall/p2p/
   CallManager.kt         state machine, protocol, reconnection, teardown
   signaling/             SignalingServer, SignalingConnection, NsdHelper, Protocol
   media/                 WebRtcEngine, VideoRouter/EglProvider, CallAudioController
-  system/                CallForegroundService, NetworkMonitor, IncomingCallNotifier
+  system/                HostingService, CallForegroundService, IncomingCallNotifier,
+                         CallActionReceiver, CallTonePlayer, NetworkMonitor
+  IncomingCallActivity.kt  native full-screen incoming call (lock screen / app closed)
   P2PVideoView*.kt       TextureView + EglRenderer Fabric view
 ```
 
@@ -131,11 +136,12 @@ android/app/src/main/java/com/localvideocall/p2p/
 `startLocalServer()`, `stopLocalServer()`, `startDiscovery()`, `stopDiscovery()`,
 `connectToHost(ip, port, roomId)`, `disconnect()`, `startVideoCall()`, `acceptCall()`,
 `rejectCall()`, `endCall()`, `switchCamera()`, `toggleMicrophone()`, `toggleCamera()`,
-`setAppInBackground(bool)`, `getLocalIpAddresses()`, `getState()`.
+`setAppInBackground(bool)`, `setAudioRoute(route)`, `setDeviceName(name)`, `getStableDeviceId()`,
+`getCallAlertStatus()`, `openCallAlertSettings(kind)`, `getLocalIpAddresses()`, `getState()`.
 
 Events (one typed `onCallEvent` emitter): `serverState`, `connectionState`, `callState`,
 `incomingCall`, `hostFound`, `hostLost`, `discoveryState`, `mediaState`, `iceState`,
-`peerConnectionState`, `audioInterruption`, `network`, `error`.
+`peerConnectionState`, `audioRoutes`, `audioInterruption`, `network`, `error`.
 
 ## Verification done so far
 

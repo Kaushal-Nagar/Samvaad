@@ -41,8 +41,19 @@
   the process and the microphone alive.
 * **Foregrounded:** capture restarts (unless the user had turned the camera off) and the peer is
   told the camera is back.
-* **Incoming call while the Host is backgrounded:** high-priority / full-screen notification
-  (`IncomingCallNotifier`); tapping it opens the incoming-call screen.
+* **Room survives the UI:** `CallManager` is a process-wide singleton. While hosting,
+  `HostingService` (foreground service, type `connectedDevice`, `stopWithTask=false`, with a partial
+  wake lock and a Wi-Fi lock) keeps the signaling server and NSD alive, even if the app is swiped
+  from recents. Its notification has a **Stop hosting** action.
+* **Incoming call while the app is not in front** (backgrounded, locked or UI closed):
+  * `IncomingCallNotifier` posts a CallStyle notification (Answer / Decline) with a full-screen
+    intent to the native `IncomingCallActivity`, which shows over the lock screen.
+  * `CallTonePlayer` plays the app's own ringtone; the notification channel itself is silent.
+  * **Answer** opens `MainActivity` with `ACTION_ANSWER`, which accepts the call natively when
+    camera and mic are granted. **Decline** goes through `CallActionReceiver`.
+  * The activity closes itself when the call leaves the ringing state.
+* **UI re-attach:** when React restarts, the module attaches a new event sink and `CallStore`
+  re-syncs from `getState()` (role, room, peer, call state).
 
 ## Permissions
 

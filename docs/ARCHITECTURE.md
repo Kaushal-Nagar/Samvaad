@@ -5,8 +5,8 @@
 ```mermaid
 flowchart TB
   subgraph JS["React Native (TypeScript)"]
-    UI["Screens<br/>Home · Host · Client · CallScreen"]
-    Store["CallStore (MobX)<br/>single event subscription"]
+    UI["Screens<br/>Nearby · Hosting · History · Settings · CallScreen"]
+    Store["Stores (MobX)<br/>Call · History · Identity · Settings (MMKV)"]
     Facade["src/native/P2PCall.ts<br/>typed facade + event decoding"]
     View["P2PVideoView (Fabric component)"]
     UI --> Store --> Facade
@@ -15,7 +15,7 @@ flowchart TB
 
   subgraph Native["Android (Kotlin) · com.localvideocall.p2p"]
     Module["P2PCallModule<br/>TurboModule (codegen spec)"]
-    Manager["CallManager<br/>state machine · serial executor"]
+    Manager["CallManager (process singleton)<br/>state machine · serial executor"]
     subgraph Sig["signaling/"]
       Server["SignalingServer<br/>TCP ServerSocket :8765"]
       Conn["SignalingConnection<br/>NDJSON · heartbeat"]
@@ -27,13 +27,18 @@ flowchart TB
       Audio["CallAudioController<br/>focus · routing"]
     end
     subgraph Sys["system/"]
+      Host["HostingService<br/>connectedDevice · wake + Wi-Fi lock"]
       Fgs["CallForegroundService<br/>camera|microphone"]
       Net["NetworkMonitor"]
-      Notif["IncomingCallNotifier"]
+      Notif["IncomingCallNotifier<br/>CallStyle + full-screen intent"]
+      Tones["CallTonePlayer<br/>own ringtone / ringback"]
     end
+    Incoming["IncomingCallActivity<br/>lock-screen call UI"]
     VM["P2PVideoViewManager<br/>TextureView + EglRenderer"]
     Module --> Manager
-    Manager --> Server & Conn & Nsd & Engine & Audio & Fgs & Net & Notif
+    Manager --> Server & Conn & Nsd & Engine & Audio & Host & Fgs & Net & Notif & Tones
+    Notif --> Incoming
+    Incoming --> Manager
     Engine --> Router
     VM --> Router
   end
@@ -67,8 +72,8 @@ Newline-delimited JSON over one TCP connection. Message types are in
 
 | Message | Direction | Payload |
 |---|---|---|
-| `join` | C → H | `roomId`, `clientId` (per app session), `resume` |
-| `join_ok` / `join_reject` | H → C | `roomId` / `reason: invalid_room \| busy` |
+| `join` | C → H | `roomId`, `clientId` (per app session), `resume`, `name` (device name) |
+| `join_ok` / `join_reject` | H → C | `roomId`, `name` / `reason: invalid_room \| busy` |
 | `call_request` | C → H | – |
 | `call_accept` / `call_reject` | H → C | `reason: rejected \| busy \| missed \| media_error` |
 | `offer` | C → H | `sdp`, `iceRestart?` |
@@ -78,6 +83,9 @@ Newline-delimited JSON over one TCP connection. Message types are in
 | `end` | both | `reason` |
 | `ping` / `pong` | both | heartbeat every 3 s; the link is treated as dead after 10 s of silence |
 | `bye` | both | graceful close, so the other side knows not to reconnect |
+
+Discovery: the Host registers `_p2pcall._tcp` over NSD with TXT attributes `roomId` and `name`,
+so the Client's radar shows the Host's device name before joining.
 
 ## Call sequence
 
