@@ -95,11 +95,12 @@ ending (hang-up, reject, timeout, network loss, error, host stop, React reload):
 5. Stops the foreground service and cancels notifications.
 
 Other cleanup:
-* `P2PCallModule.invalidate()` (React reload / app exit) calls `CallManager.shutdown()`: ends the
-  call, stops the server, closes sockets, unregisters NSD and the network callback, and shuts down
-  the executors.
-* Leaving the Host screen stops the server. Leaving the Client screen disconnects and stops
-  discovery.
+* `P2PCallModule.invalidate()` (React reload / UI destroyed) only **detaches its event sink**.
+  `CallManager` is process-wide, so a running room or call continues under its foreground
+  service, and the next React instance re-attaches and re-syncs from `getState()`.
+* Stop hosting (button, back-confirm or the notification action) stops the server, unregisters
+  NSD and stops `HostingService`. Leave room (Client) closes the socket gracefully with `bye`.
+* Discovery runs only while the Nearby tab is visible and the device is not in a room.
 * Video views (`EglRenderer`s) are released in `onDropViewInstance`.
 
 ## Duplicate listeners
@@ -116,9 +117,10 @@ Other cleanup:
 * RN 0.89's `ReactActivity` routes back through `OnBackPressedCallback`, so one JS `BackHandler`
   covers the 3-button back key, gesture swipe-back and Android 13+ predictive back (enforced from
   targetSdk 36).
-* **Home:** the first back shows "Press back again to exit"; a second one within 2 s exits.
-* **Host with a running room / Client in a room:** back (header, key or swipe) asks for
-  confirmation before stopping the server or disconnecting (`beforeRemove` listener).
+* **Nearby (home tab):** the first back shows "Press back again to exit"; a second one within 2 s
+  exits.
+* **Hosting screen with a running room:** back (header, key or swipe) asks for confirmation before
+  stopping the room (`beforeRemove` listener).
 * **During a call:** back is consumed. Leaving a call is only possible with End / Decline / Cancel.
 * **Navigation bar height:** layouts use `useSafeAreaInsets()` (edge-to-edge), so the bottom
   controls and scroll content clear a 48 dp 3-button bar and a thin gesture handle alike.

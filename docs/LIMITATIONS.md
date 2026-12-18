@@ -13,7 +13,7 @@
   reproduced this: only cellular candidates were gathered). Fixed by
   `PeerConnectionFactory.Options.disableNetworkMonitor = true`, which makes WebRTC enumerate every
   interface. Cellular adapters are ignored (`networkIgnoreMask`) because calls are LAN-only. The
-  Host screen lists every LAN interface (e.g. `ap0`, `wlan0`), so pick the one on the shared subnet.
+  Hosting screen lists every LAN interface (e.g. `ap0`, `wlan0`), so pick the one on the shared subnet.
 * **IP change during reconnect:** the Client reconnects to the Host's last IP. If the Host's
   address changes (e.g. it moved to another network), the Client has to connect again (NSD will
   show the new address).
@@ -34,17 +34,18 @@
   power managers still freeze background apps. Transsion HiOS (Infinix/Tecno/itel) froze the
   process about 5 s after it went to the background (`Hiber/sceneManager: freeze uid`), even with
   a foreground service, a wake lock and a battery-optimisation exemption. The user must allow the
-  app in **Phone Master → App Launch**; Settings → Calls links there.
+  app once in **Phone Master → App Launch** (Settings → Calls links there). Verified: with that
+  allowed, the Infinix works as a background Host.
 * **Full-screen call alerts** need the user's permission on Android 14+
   (`USE_FULL_SCREEN_INTENT`). Without it, the call still rings with the CallStyle heads-up
   notification and still opens full screen when the screen is off.
 * If the app process is force-stopped, nothing can ring (no cloud push by design).
-* Audio output switching (speaker / earpiece / wired / Bluetooth) is implemented, but the wired and
-  Bluetooth routes have not been tested with a real headset.
-* The incoming-call full-screen intent depends on the user's "full screen notifications" setting on
-  Android 14+.
 
 ## Not yet verified
 
 * Behaviour on Android < 8 (minSdk is 24, but testing used modern devices).
 * Long calls (> 30 min) for thermal / battery behaviour.
+* Wired and Bluetooth headset routes in the audio-output picker (implemented; no headset was
+  available). Speaker ↔ earpiece switching is verified.
+* Audio-focus interruption (a regular phone call during a Samvaad call → mic muted, then restored)
+  is implemented but not exercised on a device.

@@ -6,7 +6,7 @@
 |---|---|---|
 | react-native | 0.89.1 | Framework (New Architecture, Hermes) |
 | react | 19.3.0 | UI |
-| @react-navigation/native, @react-navigation/native-stack | 7.x | Home → Host / Client navigation |
+| @react-navigation/native, @react-navigation/native-stack | 7.x | Stack: tabs → Hosting, Manual connect (modal) |
 | react-native-screens | 4.x | Native stack screens (peer of native-stack) |
 | react-native-safe-area-context | 5.x | Safe-area insets on edge-to-edge Android |
 | mobx, mobx-react-lite | 7.x / 5.x | App state (observable stores, minimal boilerplate) |
@@ -28,9 +28,16 @@ No WebRTC JS library (such as `react-native-webrtc`) is used. All media handling
 | AndroidX core (transitive via RN) | – | `NotificationCompat`, `ServiceCompat` |
 
 Platform APIs used directly: `java.net.ServerSocket`/`Socket` (signaling), `android.net.nsd.NsdManager`
-(discovery), `ConnectivityManager` (network changes), `AudioManager` (focus and routing), foreground
-service.
+(discovery), `ConnectivityManager` (network changes), `AudioManager` (focus, routing,
+`AudioDeviceCallback`), `PowerManager`/`WifiManager` locks (background hosting), foreground services
+(`connectedDevice`, `camera|microphone`), `NotificationCompat.CallStyle` + full-screen intent,
+`MediaPlayer`/`Vibrator` (call tones), `Settings.Secure.ANDROID_ID` (stable device name).
 
 ## Assets
 
 * Poppins (SIL Open Font License), from `google/fonts`. Chosen to fit the AstroKarma brand look.
+* Lucide icons (ISC License) via `lucide-react-native`; two Lucide paths are reused as Android
+  vector drawables on the native call screen.
+* Ringtone and ringback (`res/raw/lvc_*.wav`): original tones synthesized for this app.
+* App icon: `assets/logo.png` (AI-generated for this app) → adaptive/legacy launcher icons and a
+  white status-bar glyph.

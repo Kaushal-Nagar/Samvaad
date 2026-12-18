@@ -64,11 +64,20 @@ AstroKarma's brand look.
 
 1. Download the latest **`Samvaad-x.y.z.apk`** from [Releases](https://github.com/Kaushal-Nagar/Samvaad/releases/latest) and install it on **two** Android phones (Android 7.0+ / API 24+).
 2. Put both phones on the same Wi-Fi, **or** turn on Phone A's hotspot and join it from Phone B.
-3. **Phone A → Start as Host → Start server.** Note the Room ID and IP shown.
-4. **Phone B → Start as Client.** Tap the Host under *Hosts nearby*, or type IP, port and Room ID
-   and tap **Connect**.
-5. **Phone B → Start video call.** Phone A shows the incoming call. Tap **Accept** (or Decline).
-6. In the call: Mute/Unmute, Camera on/off, Flip camera, End. Either phone can end the call.
+3. **Phone A → Host a room** (button on the Nearby tab). The Hosting screen shows the room code
+   and IP.
+4. **Phone B → Nearby tab.** The radar finds Phone A by its device name: tap **Join**. If it
+   doesn't appear, use *Enter IP address manually*.
+5. **Phone B → Start video call.** Phone A rings, even if the app is in the background or the
+   screen is locked. Tap **Accept** (or Decline).
+6. In the call:
+   * Tap the video to show or hide the controls.
+   * Controls: audio output, camera on/off, mute, end.
+   * On your own tile: flip camera and camera on/off.
+   * Either phone can end the call.
+7. Optional, for ringing when the app is closed:
+   * Settings → Calls: allow full-screen call alerts and unrestricted battery.
+   * On Infinix, Tecno or itel phones, also allow the app in Phone Master → App Launch.
 
 ## Build from source
 
@@ -143,7 +152,10 @@ Events (one typed `onCallEvent` emitter): `serverState`, `connectionState`, `cal
 `incomingCall`, `hostFound`, `hostLost`, `discoveryState`, `mediaState`, `iceState`,
 `peerConnectionState`, `audioRoutes`, `audioInterruption`, `network`, `error`.
 
-## Verification done so far
+## Verification (final build)
+
+Tested devices: **Infinix X6731 (Android 15)** and **Realme RMX3870 (Android 16)**.
+
 
 First on an Infinix X6731 (Android 15) acting as **Host on its own hotspot**, with the Client side
 played by a desktop WebRTC peer ([aiortc](https://github.com/aiortc/aiortc)) and a raw TCP client
@@ -169,7 +181,7 @@ speaking the same signaling protocol. Then phone to phone:
 | Client Wi-Fi off 11 s mid-call → "Reconnecting…" → call resumes on its own (ICE restart) | ✅ |
 | Client ends → camera + foreground service released on **both** phones | ✅ |
 | Host ends → same cleanup on both | ✅ |
-| Back key (3-button) / swipe-back (gesture) during a call → ignored; on Home → "press again to exit"; on Host → confirm | ✅ |
+| Back key (3-button) / swipe-back (gesture) during a call → ignored; on Nearby → "press again to exit"; on Hosting → confirm | ✅ |
 | System font size 1.3× → app text unchanged | ✅ |
 | Light (Realme) + dark (Infinix) side by side: Nearby, Hosting, History, Settings, call screens | ✅ |
 | Names exchanged: radar shows Host name; Host shows "<client> joined"; incoming call shows caller name | ✅ |
@@ -178,16 +190,18 @@ speaking the same signaling protocol. Then phone to phone:
 | Local PiP video clipped to its rounded border (TextureView renderer) | ✅ |
 | Call controls auto-hide (5 s) → small tile; tap → controls + large tile; tap tile → swap; drag → snaps to corner | ✅ |
 | Audio output toggle speaker ↔ earpiece (verified via `dumpsys audio` active communication device) | ✅ |
-| Bluetooth / wired headset routes and the picker sheet | ⏳ not tested (no headset connected) |
+| Bluetooth / wired headset routes and the picker sheet | ⏳ implemented, not tested (no headset available) |
+| Audio interruption (e.g. a regular phone call during a Samvaad call → mic muted, then restored) | ⏳ implemented, not device-tested |
 | Realme hosting in background, screen off → call arrives → native full-screen call screen over lock screen → Accept → app opens in the live call | ✅ |
-| Infinix (Transsion HiOS) as background Host | ⚠️ HiOS freezes background apps despite the foreground service, wake lock and battery exemption; works after allowing the app in Phone Master → App Launch (the in-app Settings → Calls link opens it) |
+| Infinix (Transsion HiOS) as background Host, after allowing the app in Phone Master → App Launch (linked from Settings → Calls) | ✅ |
+| Fresh install of the CI-built `Samvaad-1.0.x.apk` from GitHub Releases on both phones → call works | ✅ |
 
 ## Testing scenarios (assignment §8)
 
 | Scenario | How |
 |---|---|
-| Host starts the local server | Host → Start server: Room ID + IP:port shown, status "Waiting for client" |
-| Client discovers and connects | Client screen lists the Host via NSD → Connect (or manual IP) |
+| Host starts the local server | Nearby → **Host a room**: room code + IP:port shown, status "Waiting for someone to join…" |
+| Client discovers and connects | Nearby radar shows the Host by name (NSD) → **Join** (or *Enter IP address manually*) |
 | Client starts a call; Host accepts / rejects | Start video call → incoming screen → Accept / Decline |
 | Live two-way video and audio | Remote video full-screen, local preview picture-in-picture |
 | Camera switch / mic mute / camera on-off | In-call controls; the other phone shows "Muted" / "Camera is off" |
