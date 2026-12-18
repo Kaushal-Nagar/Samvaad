@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (Material You) launcher icon layer: same glyph as the status-bar icon, inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
+    <!-- phones -->
+    <path android:pathData="M4,6.5 L8.5,6.5 A1.4,1.4 0 0,1 9.9,7.9 L9.9,20.1 A1.4,1.4 0 0,1 8.5,21.5 L4,21.5 A1.4,1.4 0 0,1 2.6,20.1 L2.6,7.9 A1.4,1.4 0 0,1 4,6.5 Z M15.5,6.5 L20,6.5 A1.4,1.4 0 0,1 21.4,7.9 L21.4,20.1 A1.4,1.4 0 0,1 20,21.5 L15.5,21.5 A1.4,1.4 0 0,1 14.1,20.1 L14.1,7.9 A1.4,1.4 0 0,1 15.5,6.5 Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineJoin="round" />
+    <!-- signal between them -->
+    <path android:pathData="M10.9,13.4 A1.6,1.6 0 0,1 13.1,13.4 M10.3,11.9 A2.7,2.7 0 0,1 13.7,11.9"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.1" android:strokeLineCap="round" />
+    <path android:pathData="M12,15.6 m-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:fillColor="#FFFFFFFF" />
+    <!-- four-point star above -->
+    <path android:pathData="M12,1 L12.9,3.6 L15.5,4.5 L12.9,5.4 L12,8 L11.1,5.4 L8.5,4.5 L11.1,3.6 Z" android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

@@ -1,0 +1,109 @@
+# Builds a signed release APK on every push to main and publishes it as a GitHub Release.
+# Version: versionCode = commit count on main, versionName = APP_VERSION_BASE + "." + versionCode
+# (APP_VERSION_BASE lives in android/gradle.properties).
+#
+# Repository secrets:
+#   SAMVAAD_KEYSTORE_BASE64     permanent release keystore (PKCS12), base64
+#   SAMVAAD_KEYSTORE_PASSWORD   store and key password (same)
+
+name: Release APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: version
+        run: |
+          code=$(git rev-list --count HEAD)
+          base=$(grep -E '^APP_VERSION_BASE=' android/gradle.properties | cut -d= -f2 || true)
+          base=${base:-1.0}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$base.$code" >> "$GITHUB_OUTPUT"
+          echo "Version $base.$code ($code)"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Type-check, lint and unit tests
+        run: |
+          npx tsc --noEmit
+          npx eslint . --quiet
+          npx jest --ci
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The runner image does not ship NDK 28.2, so Gradle downloads it (~1 GB) every run.
+      # Exact-version key: a miss simply falls back to that download.
+      - name: Cache Android NDK
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: ndk-28.2.13676358-${{ runner.os }}
+
+      - name: Restore release keystore
+        env:
+          SAMVAAD_KEYSTORE_BASE64: ${{ secrets.SAMVAAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SAMVAAD_KEYSTORE_BASE64" ]; then echo "::error::SAMVAAD_KEYSTORE_BASE64 secret missing"; exit 1; fi
+          echo "$SAMVAAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/samvaad-release.keystore"
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_SAMVAAD_STORE_FILE: ${{ runner.temp }}/samvaad-release.keystore
+          ORG_GRADLE_PROJECT_SAMVAAD_KEY_ALIAS: samvaad
+          ORG_GRADLE_PROJECT_SAMVAAD_STORE_PASSWORD: ${{ secrets.SAMVAAD_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_SAMVAAD_KEY_PASSWORD: ${{ secrets.SAMVAAD_KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleRelease -PAPP_VERSION_CODE=${{ steps.version.outputs.code }} --stacktrace
+
+      - name: Release notes
+        run: |
+          prev=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            echo "Install over the current version to update (signed with the permanent Samvaad key)."
+            echo "Two Android phones on the same Wi-Fi or hotspot: one hosts a room, the other joins and calls."
+            echo
+            if [ -n "$prev" ]; then git log "$prev..HEAD" --no-merges --pretty='- %s'; else git log -20 --no-merges --pretty='- %s'; fi
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          src=android/app/build/outputs/apk/release/app-release.apk
+          [ -f "$src" ] || { echo "::error::Signed APK not found"; exit 1; }
+          out="Samvaad-${{ steps.version.outputs.name }}.apk"
+          mv "$src" "$out"
+          gh release create "v${{ steps.version.outputs.name }}" "$out" docs/Samvaad-Guide.pdf \
+            --title "Samvaad ${{ steps.version.outputs.name }}" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
