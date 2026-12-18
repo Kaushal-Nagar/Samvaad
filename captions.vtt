@@ -1,0 +1,71 @@
+WEBVTT
+
+00:00.500 --> 00:07.364
+This is Samvaad. Direct video calls between two Android phones, on the same Wi-Fi, with no cloud server.
+
+00:07.850 --> 00:12.066
+On the left, the client, in light mode. On the right, the host, in dark mode.
+
+00:12.850 --> 00:18.700
+The host opens a room. That starts a signaling server on the phone itself, and gives it a room code.
+
+00:19.850 --> 00:23.056
+The client finds the host by name, on the local network.
+
+00:23.350 --> 00:26.106
+One tap on join, and both phones are connected.
+
+00:27.150 --> 00:33.102
+The first call asks for camera and microphone. If you say no, the app explains why it needs them.
+
+00:34.350 --> 00:37.038
+Try again, allow both, and the call goes out.
+
+00:40.150 --> 00:43.925
+The host rings. This time, it declines, and the client is told.
+
+00:48.350 --> 00:50.788
+The client calls back, and the host accepts.
+
+00:55.150 --> 01:00.238
+And there is live video, both ways, directly between the phones, over WebRTC.
+
+01:02.150 --> 01:03.940
+One tap mutes the microphone.
+
+01:06.350 --> 01:10.797
+Turn the camera off, and the other phone shows it straight away. Then turn it back on.
+
+01:13.350 --> 01:18.558
+Flip to the rear camera, and back. The rear view is dark, because the phone is lying flat.
+
+01:20.350 --> 01:22.169
+Switch from speaker, to earpiece.
+
+01:23.550 --> 01:26.127
+Tap the small view, to swap it with the big one.
+
+01:29.350 --> 01:35.318
+Leave the app, and the camera pauses, while the call stays connected. Come back, and the video picks up again.
+
+01:39.950 --> 01:51.044
+Now the hard test. The client loses its Wi-Fi, in the middle of the call. Both phones show that they are reconnecting. When the Wi-Fi comes back, the call recovers by itself.
+
+01:56.950 --> 02:01.287
+The client hangs up. Both phones go back to the room, ready for another call.
+
+02:03.550 --> 02:07.530
+On a second call, the host hangs up instead, and the client is told.
+
+02:10.350 --> 02:13.863
+Stopping the room shuts down the server, and disconnects the client.
+
+02:17.750 --> 02:19.794
+Each phone keeps its own call history.
+
+02:21.050 --> 02:24.213
+Settings cover themes, the device name, and call alerts.
+
+02:27.400 --> 02:31.769
+Samvaad. Phone to phone, with no cloud in between. Thank you for watching.
+
