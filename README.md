@@ -56,6 +56,7 @@ AstroKarma's brand look.
 
 ## Docs
 
+* **[Technical document (PDF)](docs/Samvaad-Technical-Document.pdf)**: architecture and signaling diagrams, connection handling, lifecycle, dependencies and limitations in one file
 * **[Plain-language guide (PDF)](docs/Samvaad-Guide.pdf)**: for non-technical readers, with a mind map, step-by-step screenshots, features, what-if scenarios and limitations
 * [Architecture & signaling flow diagrams](docs/ARCHITECTURE.md)
 * [Connection handling & lifecycle management](docs/LIFECYCLE.md)
