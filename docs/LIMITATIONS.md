@@ -8,6 +8,10 @@
   **client/AP isolation** (common on guest and office Wi-Fi).
 * **mDNS/NSD may be blocked** by some routers or enterprise Wi-Fi. Manual IP + Room ID always works
   as a fallback.
+* **A Host can be slow to appear.** In one phone-to-phone run, a Client that was already scanning did
+  not list a new Host for about 35 s, then found it within seconds after switching tabs (which
+  restarts discovery). Cause not yet confirmed. Workaround: switch tabs and come back, or enter the
+  IP and Room ID manually.
 * **Hotspot host:** WebRTC's Android network monitor does not see tethering interfaces, so by
   default a phone that *is* the hotspot never offers its AP address as an ICE candidate (we
   reproduced this: only cellular candidates were gathered). Fixed by

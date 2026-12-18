@@ -8,6 +8,8 @@ Icon: [`assets/logo.png`](assets/logo.png), AI-generated from a purpose-only pro
 * legacy square and round icons
 * a white status-bar icon (`ic_stat_samvaad`) showing two phones with a signal between them
 
+**[Website](https://kaushal-nagar.github.io/Samvaad/)** · **[Demo video](https://kaushal-nagar.github.io/Samvaad/#demo)** (two phones, side by side) · **[APK](https://github.com/Kaushal-Nagar/Samvaad/releases/latest)**
+
 React Native (TypeScript) + Kotlin app for two Android phones on the same Wi-Fi or hotspot. One
 phone **hosts** a room and runs its own signaling server. The other **joins** and places a two-way
 video/audio call. Media goes device to device over WebRTC. There is no cloud backend, no
